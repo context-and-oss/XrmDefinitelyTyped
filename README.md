@@ -60,6 +60,10 @@ xdt -o typings --generate forms     # form types only
 xdt -o typings --generate web       # web entity types for @delegateas/xrmquery only
 ```
 
+Form declarations include columns in the form body and header, as well as business process flow
+controls. Attributes use the column logical name (for example, `getAttribute("statecode")`), while
+header controls use their FormXML control ID (for example, `getControl("header_statecode")`).
+
 Web entity types land in `typings/Web/<entity>.d.ts` (or a single `typings/Web/WebEntities.d.ts` with
 `--single-file`) inside the `XDT` namespace, overridable with `--web-namespace`. Option-set numeric
 union declarations are written to `typings/_internal/Enum/` by whichever generator needs them.

@@ -37,7 +37,7 @@ public sealed partial class DataverseMetadataFetcher(ServiceClient serviceClient
         return (await formsTask)
             .AsParallel()
             .WithDegreeOfParallelism(MaxParallelism)
-            .Select(entity => ParseForm(entity, bpfControls))
+            .Select(entity => ParseForm(entity, bpfControls, config.LabelMappings))
             .ToList();
     }
 
@@ -184,9 +184,10 @@ public sealed partial class DataverseMetadataFetcher(ServiceClient serviceClient
         return results;
     }
 
-    private FormModel ParseForm(
+    internal static FormModel ParseForm(
         Entity entity,
-        IReadOnlyDictionary<string, IReadOnlyList<ControlModel>> bpfControls)
+        IReadOnlyDictionary<string, IReadOnlyList<ControlModel>> bpfControls,
+        IReadOnlyDictionary<string, string> labelMappings)
     {
         var id = entity.Id;
         var entityLogicalName = entity.GetAttributeValue<string>("objecttypecode") ?? string.Empty;
@@ -197,10 +198,14 @@ public sealed partial class DataverseMetadataFetcher(ServiceClient serviceClient
 
         var formElement = XDocument.Parse(formXml).Root ?? new XElement("form");
         var controlClassIds = ParseCustomControlClassIds(formElement);
-        var tabs = ParseTabs(formElement, config.LabelMappings, controlClassIds);
-        bpfControls.TryGetValue(entityLogicalName, out var additionalControls);
+        var tabs = ParseTabs(formElement, labelMappings, controlClassIds);
+        var headerControls = formElement.Element("header") is { } header
+            ? ParseControls(header, controlClassIds)
+            : [];
+        bpfControls.TryGetValue(entityLogicalName, out var businessProcessFlowControls);
 
-        return new FormModel(id, entityLogicalName, name, formType, tabs, additionalControls);
+        return new FormModel(id, entityLogicalName, name, formType, tabs,
+            [.. headerControls, .. businessProcessFlowControls ?? []]);
     }
 
     private static IReadOnlyDictionary<string, string> ParseCustomControlClassIds(XElement formElement) =>
