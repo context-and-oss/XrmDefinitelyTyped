@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Templates\*.sbn" />
+    <InternalsVisibleTo Include="XrmTyped.Shared.Tests" />
   </ItemGroup>
 
 </Project>
