@@ -183,6 +183,17 @@ public sealed class FormGeneratorTests
         Assert.DoesNotContain(files, file => file.Filename.StartsWith(Path.Combine("Form", "ICustomer"), StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("æøå")]
+    [InlineData("ÆØÅ")]
+    public void Generate_HandlesDanishCharactersInFormNames(string danishChars)
+    {
+        var form = new FormModel(Guid.NewGuid(), "account", $"Char_{danishChars}_test", FormType.Main, []);
+        var file = Assert.Single(new FormGenerator().Generate([form]));
+
+        Assert.Equal(Path.Combine("Form", "account", "Main", $"Char_{danishChars}_test.d.ts"), file.Filename);
+    }
+
     private static (EntityModel Account, EntityModel Contact) CustomerEntities()
     {
         var attribute = new AttributeModel("Name", "name", "string", SpecialAttributeType.Default, [], true, true, true);
