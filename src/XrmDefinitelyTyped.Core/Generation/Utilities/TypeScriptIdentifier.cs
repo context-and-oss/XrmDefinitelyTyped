@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace XrmDefinitelyTyped.Core.Generation.Utilities;
@@ -27,5 +28,38 @@ internal static partial class TypeScriptIdentifier
         var words = name.Split([' ', '_', '-', '.'], StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0) return "_";
         return string.Concat(words.Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    }
+
+    public static string NormalizeDanishCharacters(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+        {
+            return input;
+        }
+
+        StringBuilder normalized = new();
+
+        foreach (char c in input)
+        {
+            switch (c)
+            {
+                case 'æ': normalized.Append("ae"); break;
+                case 'ø': normalized.Append("oe"); break;
+                case 'å': normalized.Append("aa"); break;
+                case 'Æ': normalized.Append("Ae"); break;
+                case 'Ø': normalized.Append("Oe"); break;
+                case 'Å': normalized.Append("Aa"); break;
+                default: normalized.Append(c); break;
+            }
+        }
+
+        return normalized.ToString();
+    }
+
+    public static string NormalizeAndCleanString(string input)
+    {
+        string normalized = NormalizeDanishCharacters(input);
+
+        return RemoveInvalidCharacters(normalized);
     }
 }
