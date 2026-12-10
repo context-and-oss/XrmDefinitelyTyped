@@ -33,14 +33,15 @@ public sealed class FormGenerator
         supportedForms.AddRange(BuildIntersections(supportedForms, config.IntersectMapping, intersectionEntities));
         var entitiesByLogicalName = (entities ?? []).Concat(intersectionEntities)
             .ToDictionary(entity => entity.LogicalName, StringComparer.OrdinalIgnoreCase);
-        var formsById = supportedForms.Where(form => !form.IsIntersection).ToDictionary(form => form.Id);
+        var renamedForms = RenameDuplicateForms(supportedForms).ToList();
+        var renamedFormsById = renamedForms.Where(renamedForm => !renamedForm.Form.IsIntersection).ToDictionary(renamedForm => renamedForm.Form.Id);
 
-        return RenameDuplicateForms(supportedForms)
+        return renamedForms
             .Select(namedForm => GenerateFormFile(
                 namedForm.Form,
                 namedForm.Name,
                 entitiesByLogicalName.GetValueOrDefault(namedForm.Form.MetadataEntityLogicalName ?? namedForm.Form.EntityLogicalName),
-                formsById,
+                renamedFormsById,
                 config.GenerateMappings))
             .ToList();
     }
@@ -63,7 +64,7 @@ public sealed class FormGenerator
                 .Select(attribute => attribute.LogicalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var matchingForms = forms
                 .Where(form => entityNames.Contains(form.EntityLogicalName))
-                .GroupBy(form => (form.FormType, Name: TypeScriptIdentifier.RemoveInvalidCharacters(form.Name)))
+                .GroupBy(form => (form.FormType, Name: TypeScriptIdentifier.NormalizeAndCleanString(form.Name)))
                 .OrderBy(group => group.Key.FormType)
                 .ThenBy(group => group.Key.Name, StringComparer.Ordinal);
 
@@ -151,10 +152,10 @@ public sealed class FormGenerator
         FormModel form,
         string generatedName,
         EntityModel? entity,
-        IReadOnlyDictionary<Guid, FormModel> formsById,
+        IReadOnlyDictionary<Guid, (FormModel Form, string Name)> renamedFormsById,
         bool generateMappings)
     {
-        var viewModel = BuildFormViewModel(form, generatedName, entity, formsById, generateMappings);
+        var viewModel = BuildFormViewModel(form, generatedName, entity, renamedFormsById, generateMappings);
         var content = TemplateRenderer.Render(Template, viewModel);
         var filename = Path.Combine(OutputDirectory, form.EntityLogicalName, form.FormType.ToString(), $"{viewModel.FormName}.d.ts");
         return new GeneratedFile(filename, content);
@@ -164,7 +165,7 @@ public sealed class FormGenerator
         FormModel form,
         string generatedName,
         EntityModel? entity,
-        IReadOnlyDictionary<Guid, FormModel> formsById,
+        IReadOnlyDictionary<Guid, (FormModel Form, string Name)> renamedFormsById,
         bool generateMappings)
     {
         var tabs = form.Tabs
@@ -216,7 +217,7 @@ public sealed class FormGenerator
 
         var quickViewForms = allControls
             .Where(IsQuickViewControl)
-            .Select(control => new QuickViewFormViewModel(control.Id, ResolveQuickViewFormType(control, formsById)))
+            .Select(control => new QuickViewFormViewModel(control.Id, ResolveQuickViewFormType(control, renamedFormsById)))
             .DistinctBy(quickView => quickView.ControlId, StringComparer.Ordinal)
             .OrderBy(quickView => quickView.ControlId, StringComparer.Ordinal)
             .ToList();
@@ -241,12 +242,12 @@ public sealed class FormGenerator
                     ? group.Key
                     : control.IsBusinessProcessFlow ? $"{group.Key}_{index}" : $"{group.Key}{index}")));
 
-    private static string ResolveQuickViewFormType(ControlModel control, IReadOnlyDictionary<Guid, FormModel> formsById)
+    private static string ResolveQuickViewFormType(ControlModel control, IReadOnlyDictionary<Guid, (FormModel Form, string Name)> renamedFormsById)
     {
-        if (control.QuickViewFormId is not Guid formId || !formsById.TryGetValue(formId, out var form))
+        if (control.QuickViewFormId is not Guid formId || !renamedFormsById.TryGetValue(formId, out var renamedForm))
             return "XDTForm.QuickViewFormBase";
 
-        return $"Form.{form.EntityLogicalName}.{form.FormType}.{TypeScriptIdentifier.RemoveInvalidCharacters(form.Name)}";
+        return $"Form.{renamedForm.Form.EntityLogicalName}.{renamedForm.Form.FormType}.{renamedForm.Name}";
     }
 
     private static bool IsQuickViewControl(ControlModel control) =>

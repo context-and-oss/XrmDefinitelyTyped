@@ -97,6 +97,30 @@ public sealed class FormGeneratorTests
     }
 
     [Fact]
+    public void Generate_QuickViewReferencesUseNamesAssignedToDuplicateForms()
+    {
+        var first = new FormModel(Guid.NewGuid(), "account", "Køber", FormType.Quick, []);
+        var second = new FormModel(Guid.NewGuid(), "account", "Koeber", FormType.Quick, []);
+
+        var main = new FormModel(Guid.NewGuid(), "account", "Information", FormType.Main, [],
+        [
+            new ControlModel("first_view", null, "", QuickViewFormId: first.Id, QuickViewEntityLogicalName: first.EntityLogicalName),
+            new ControlModel("second_view", null, "", QuickViewFormId: second.Id, QuickViewEntityLogicalName: second.EntityLogicalName),
+        ]);
+
+        var files = new FormGenerator().Generate([second, main, first]);
+
+        var firstFile = Assert.Single(files, file => file.Filename == Path.Combine("Form", "account", "Quick", "Koeber.d.ts"));
+        var secondFile = Assert.Single(files, file => file.Filename == Path.Combine("Form", "account", "Quick", "Koeber1.d.ts"));
+        var mainFile = Assert.Single(files, file => file.Filename == Path.Combine("Form", "account", "Main", "Information.d.ts"));
+
+        Assert.Contains("namespace Koeber {", firstFile.Content, StringComparison.Ordinal);
+        Assert.Contains("namespace Koeber1 {", secondFile.Content, StringComparison.Ordinal);
+        Assert.Contains("get(name: \"first_view\"): Form.account.Quick.Koeber;", mainFile.Content, StringComparison.Ordinal);
+        Assert.Contains("get(name: \"second_view\"): Form.account.Quick.Koeber1;", mainFile.Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Generate_RenamesDuplicateControlsAndPreservesNullability()
     {
         var duplicate = new ControlModel(
@@ -196,7 +220,7 @@ public sealed class FormGeneratorTests
         var file = Assert.Single(new FormGenerator().Generate([form]));
 
         Assert.Equal(Path.Combine("Form", "account", "Main", $"Char_{normalizedChars}_test.d.ts"), file.Filename);
-        Assert.Contains($"namespace Char_{normalizedChars}_test", file.Content);
+        Assert.Contains($"namespace Char_{normalizedChars}_test", file.Content, StringComparison.Ordinal);
     }
 
     private static (EntityModel Account, EntityModel Contact) CustomerEntities()
