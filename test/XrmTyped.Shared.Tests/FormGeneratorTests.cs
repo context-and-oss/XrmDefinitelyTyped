@@ -214,13 +214,33 @@ public sealed class FormGeneratorTests
     [InlineData("Æ", "Ae")]
     [InlineData("Ø", "Oe")]
     [InlineData("Å", "Aa")]
-    public void Generate_HandlesDanishCharactersInFormNames(string danishChars, string normalizedChars)
+    public void Generate_NormalizesDanishCharactersInFormIdentifiers(string danishChars, string normalizedChars)
     {
         var form = new FormModel(Guid.NewGuid(), "account", $"Char_{danishChars}_test", FormType.Main, []);
         var file = Assert.Single(new FormGenerator().Generate([form]));
 
         Assert.Equal(Path.Combine("Form", "account", "Main", $"Char_{normalizedChars}_test.d.ts"), file.Filename);
         Assert.Contains($"namespace Char_{normalizedChars}_test", file.Content, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("æ", "ae")]
+    [InlineData("ø", "oe")]
+    [InlineData("å", "aa")]
+    [InlineData("Æ", "Ae")]
+    [InlineData("Ø", "Oe")]
+    [InlineData("Å", "Aa")]
+    public void Generate_NormalizesDanishCharactersInTabIdentifiers(string danishChars, string normalizedChars)
+    {
+        var tabName = $"Char_{danishChars}_test";
+        var normalizedTabName = $"Char_{normalizedChars}_test";
+
+        var form = new FormModel(Guid.NewGuid(), "account", "Information", FormType.Main, [new TabModel(tabName, tabName, [])]);
+
+        var file = Assert.Single(new FormGenerator().Generate([form]));
+
+        Assert.Contains($"interface {normalizedTabName} extends XDTForm.SectionCollectionBase", file.Content, StringComparison.Ordinal);
+        Assert.Contains($"get(name: \"{tabName}\"): XDTForm.PageTab<Tabs.{normalizedTabName}>;", file.Content, StringComparison.Ordinal);
     }
 
     private static (EntityModel Account, EntityModel Contact) CustomerEntities()

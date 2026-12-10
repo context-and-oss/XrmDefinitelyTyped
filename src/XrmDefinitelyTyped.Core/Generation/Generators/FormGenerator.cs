@@ -320,6 +320,6 @@ public sealed class FormGenerator
             .Select(section => new SectionViewModel(section.Name))
             .OrderBy(section => section.Name, StringComparer.Ordinal)
             .ToList();
-        return new TabViewModel(TypeScriptIdentifier.RemoveInvalidCharacters(tab.Name), tab.Name, sections);
+        return new TabViewModel(TypeScriptIdentifier.NormalizeAndCleanString(tab.Name), tab.Name, sections);
     }
 }
