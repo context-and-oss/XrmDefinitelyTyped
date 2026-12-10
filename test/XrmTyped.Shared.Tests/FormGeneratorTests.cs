@@ -184,14 +184,18 @@ public sealed class FormGeneratorTests
     }
 
     [Theory]
-    [InlineData("æøå")]
-    [InlineData("ÆØÅ")]
-    public void Generate_HandlesDanishCharactersInFormNames(string danishChars)
+    [InlineData("æ", "ae")]
+    [InlineData("ø", "oe")]
+    [InlineData("å", "aa")]
+    [InlineData("Æ", "Ae")]
+    [InlineData("Ø", "Oe")]
+    [InlineData("Å", "Aa")]
+    public void Generate_HandlesDanishCharactersInFormNames(string danishChars, string normalizedChars)
     {
         var form = new FormModel(Guid.NewGuid(), "account", $"Char_{danishChars}_test", FormType.Main, []);
         var file = Assert.Single(new FormGenerator().Generate([form]));
 
-        Assert.Equal(Path.Combine("Form", "account", "Main", $"Char_{danishChars}_test.d.ts"), file.Filename);
+        Assert.Equal(Path.Combine("Form", "account", "Main", $"Char_{normalizedChars}_test.d.ts"), file.Filename);
     }
 
     private static (EntityModel Account, EntityModel Contact) CustomerEntities()

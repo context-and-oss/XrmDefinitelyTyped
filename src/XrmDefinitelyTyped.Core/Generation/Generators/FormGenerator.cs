@@ -142,7 +142,7 @@ public sealed class FormGenerator
 
     private static IEnumerable<(FormModel Form, string Name)> RenameDuplicateForms(IReadOnlyList<FormModel> forms) =>
         forms
-            .GroupBy(form => (form.EntityLogicalName, form.FormType, Name: TypeScriptIdentifier.RemoveInvalidCharacters(form.Name)))
+            .GroupBy(form => (form.EntityLogicalName, form.FormType, Name: TypeScriptIdentifier.NormalizeAndCleanString(form.Name)))
             .SelectMany(group => group
                 .OrderBy(form => form.Id)
                 .Select((form, index) => (form, index == 0 ? group.Key.Name : $"{group.Key.Name}{index}")));
