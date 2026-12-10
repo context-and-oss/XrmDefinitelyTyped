@@ -58,11 +58,6 @@ internal static partial class TypeScriptIdentifier
 
     public static string NormalizeAndCleanString(string input)
     {
-        if (string.IsNullOrEmpty(input))
-        {
-            return input;
-        }
-
         string normalized = NormalizeDanishCharacters(input);
 
         return RemoveInvalidCharacters(normalized);
