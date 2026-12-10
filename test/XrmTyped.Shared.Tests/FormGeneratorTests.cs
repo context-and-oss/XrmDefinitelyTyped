@@ -99,8 +99,9 @@ public sealed class FormGeneratorTests
     [Fact]
     public void Generate_QuickViewReferencesUseNamesAssignedToDuplicateForms()
     {
-        var first = new FormModel(Guid.NewGuid(), "account", "Køber", FormType.Quick, []);
-        var second = new FormModel(Guid.NewGuid(), "account", "Koeber", FormType.Quick, []);
+        // OBS! Guid values matter here as the generator orders forms by Id
+        var first = new FormModel(Guid.Parse("00000000-0000-0000-0000-000000000001"), "account", "Køber", FormType.Quick, []);
+        var second = new FormModel(Guid.Parse("00000000-0000-0000-0000-000000000002"), "account", "Koeber", FormType.Quick, []);
 
         var main = new FormModel(Guid.NewGuid(), "account", "Information", FormType.Main, [],
         [
