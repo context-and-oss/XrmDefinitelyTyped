@@ -196,6 +196,7 @@ public sealed class FormGeneratorTests
         var file = Assert.Single(new FormGenerator().Generate([form]));
 
         Assert.Equal(Path.Combine("Form", "account", "Main", $"Char_{normalizedChars}_test.d.ts"), file.Filename);
+        Assert.Contains($"namespace Char_{normalizedChars}_test", file.Content);
     }
 
     private static (EntityModel Account, EntityModel Contact) CustomerEntities()
