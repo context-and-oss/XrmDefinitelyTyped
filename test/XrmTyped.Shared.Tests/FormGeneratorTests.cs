@@ -108,7 +108,7 @@ public sealed class FormGeneratorTests
             new ControlModel("second_view", null, "", QuickViewFormId: second.Id, QuickViewEntityLogicalName: second.EntityLogicalName),
         ]);
 
-        var files = new FormGenerator().Generate([second, main, first]);
+        var files = new FormGenerator().Generate([first, second, main]);
 
         var firstFile = Assert.Single(files, file => file.Filename == Path.Combine("Form", "account", "Quick", "Koeber.d.ts"));
         var secondFile = Assert.Single(files, file => file.Filename == Path.Combine("Form", "account", "Quick", "Koeber1.d.ts"));
