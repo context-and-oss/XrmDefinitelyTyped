@@ -4,7 +4,7 @@ namespace XrmDefinitelyTyped.Core.Generation.Utilities;
 
 internal static partial class TypeScriptIdentifier
 {
-    [GeneratedRegex(@"[^a-zA-Z0-9_$]")]
+    [GeneratedRegex(@"[^a-zæøåA-ZÆØÅ0-9_$]")]
     private static partial Regex InvalidCharsRegex();
 
     public static string Sanitize(string name)
