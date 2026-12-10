@@ -99,7 +99,7 @@ public sealed class FormGeneratorTests
     [Fact]
     public void Generate_QuickViewReferencesUseNamesAssignedToDuplicateForms()
     {
-        // OBS! Guid values matter here as the generator orders forms by Id
+        // OBS! Guid values matter here as the generator orders forms by Id when renaming duplicates.
         var first = new FormModel(Guid.Parse("00000000-0000-0000-0000-000000000001"), "account", "Køber", FormType.Quick, []);
         var second = new FormModel(Guid.Parse("00000000-0000-0000-0000-000000000002"), "account", "Koeber", FormType.Quick, []);
 
